@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Electricity Bill Calculator</title>
+  <style>
+    
+    :root {
+      --bg-dd: #f7f8fb;
+      --card-dd: #fff;
+      --muted-dd: #6b7280;
+      --accent-dd: #0b5cff;
+      --accent-pressed-dd: #0a4ad1;
+      --radius-dd: 10px;
+      --shadow-dd: 0 6px 18px rgba(15,23,42,0.08);
+      --input-border-dd: #e6e9ee;
+      --success-dd: #059669;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg-dd), #82759f);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .page-wrap-dd{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    .card-dd{
+      width:100%;
+      max-width:520px;
+      background:var(--card-dd);
+      border-radius:var(--radius-dd);
+      box-shadow:var(--shadow-dd);
+      padding:22px;
+      box-sizing:border-box;
+      border:1px solid #f1f3f6;
+    }
+
+    /* header area */
+    .card-header-dd{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .card-logo-dd{
+      width:56px;
+      height:56px;
+      border-radius:10px;
+      background:linear-gradient(135deg,#f0f6ff,#ffffff);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      border:1px solid #eef2ff;
+      flex-shrink:0;
+    }
+
+    .card-logo-dd img{
+      max-width:100%;
+      max-height:100%;
+      display:block;
+    }
+
+    .card-title-dd{
+      font-size:18px;
+      font-weight:600;
+      margin:0;
+    }
+
+    .card-sub-dd{
+      margin:0;
+      color:var(--muted-dd);
+      font-size:13px;
+    }
+
+    hr.sep-dd{
+      border:none;
+      height:1px;
+      background:#f1f5f9;
+      margin:14px 0;
+      border-radius:2px;
+    }
+
+    /* form */
+    .form-row-dd{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:14px;
+    }
+
+    label.label-dd{
+      font-weight:600;
+      font-size:14px;
+      color:#111827;
+    }
+
+    .input-dd{
+      width:100%;
+      box-sizing:border-box;
+      padding:12px 14px;
+      border-radius:8px;
+      border:1px solid var(--input-border-dd);
+      background:#fff;
+      font-size:15px;
+      outline:none;
+      transition:box-shadow .12s, border-color .12s;
+    }
+
+    .input-dd:focus{
+      border-color:var(--accent-dd);
+      box-shadow:0 6px 18px rgba(11,92,255,0.08);
+    }
+
+    .row-two-dd{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+
+    /* button */
+    .btn-dd{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 18px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      font-size:15px;
+      color:#fff;
+      background:linear-gradient(180deg,var(--accent-dd),var(--accent-pressed-dd));
+      box-shadow:0 8px 20px rgba(11,92,255,0.14);
+      transition:transform .06s ease, box-shadow .12s;
+    }
+
+    .btn-dd:active{ transform:translateY(1px); box-shadow:0 6px 14px rgba(11,92,255,0.12); }
+
+    .btn-ghost-dd{
+      background:transparent;
+      color:var(--accent-dd);
+      border:1px solid #e6eefc;
+      box-shadow:none;
+    }
+
+    /* results */
+    .result-box-dd{
+      margin-top:14px;
+      padding:14px;
+      border-radius:10px;
+      background:#fcfeff;
+      border:1px solid #eef8f4;
+    }
+
+    .result-row-dd{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .result-label-dd{ color:var(--muted-dd); font-size:14px; }
+    .result-value-dd{ font-weight:700; font-size:15px; }
+
+    .error-dd{
+      color:#dc2626;
+      font-size:13px;
+      margin-top:6px;
+    }
+
+    /* small helpers */
+    .muted-dd{ color:var(--muted-dd); font-size:13px; }
+    .small-dd{ font-size:12px; color:#6b7280; }
+
+    @media (max-width:520px){
+      .row-two-dd{ grid-template-columns: 1fr; }
+      .card-dd{ padding:18px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="page-wrap-dd">
+    <div class="card-dd" role="region" aria-labelledby="calcTitle">
+      <div class="card-header-dd">
+        
+        <div>
+          <h1 id="calcTitle" class="card-title-dd">Electricity Bill Calculator</h1>
+          <p class="card-sub-dd">Quickly calculate units and estimated bill amount</p>
+        </div>
+      </div>
+
+      <hr class="sep-dd" />
+
+      <div>
+        <div class="form-row-dd">
+          <label class="label-dd" for="prevReading-dd">Previous Reading (kWh)</label>
+          <input id="prevReading-dd" class="input-dd" type="number" placeholder="e.g. 200" min="0" step="1" />
+        </div>
+
+        <div class="form-row-dd">
+          <label class="label-dd" for="currReading-dd">Current Reading (kWh)</label>
+          <input id="currReading-dd" class="input-dd" type="number" placeholder="e.g. 262" min="0" step="1" />
+        </div>
+
+        <div class="row-two-dd">
+          <div class="form-row-dd">
+            <label class="label-dd" for="ratePerUnit-dd">Rate Per Unit (₹)</label>
+            <input id="ratePerUnit-dd" class="input-dd" type="number" value="8.00" step="0.01" min="0" />
+            <span class="small-dd">Set your tariff per unit in INR</span>
+          </div>
+
+          
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:12px; align-items:center;">
+          <button id="calcBtn-dd" class="btn-dd" type="button">⚡ Calculate</button>
+          <button id="resetBtn-dd" class="btn-dd btn-ghost-dd" type="button">Reset</button>
+        </div>
+
+        <div id="errorMsg-dd" class="error-dd" style="display:none;"></div>
+
+        <div id="resultBox-dd" class="result-box-dd" style="display:none;">
+          <div class="result-row-dd"><div class="result-label-dd">Units Consumed</div><div id="units-dd" class="result-value-dd">0 kWh</div></div>
+          <div class="result-row-dd"><div class="result-label-dd">Energy Charge</div><div id="energyCharge-dd" class="result-value-dd">₹0.00</div></div>
+          <div class="result-row-dd"><div class="result-label-dd">Fixed Charge</div><div id="fixedChargeOut-dd" class="result-value-dd">₹0.00</div></div>
+          <div class="result-row-dd"><div class="result-label-dd">Tax (GST 5%)</div><div id="tax-dd" class="result-value-dd">₹0.00</div></div>
+          <hr style="border:none;height:1px;background:#eef4ef;border-radius:2px;margin:10px 0;">
+          <div class="result-row-dd"><div class="result-label-dd">Estimated Total</div><div id="total-dd" class="result-value-dd">₹0.00</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const prevInput = document.getElementById('prevReading-dd');
+    const currInput = document.getElementById('currReading-dd');
+    const rateInput = document.getElementById('ratePerUnit-dd');
+    //const fixedInput = document.getElementById('fixedCharge-dd');
+
+    const calcBtn = document.getElementById('calcBtn-dd');
+    const resetBtn = document.getElementById('resetBtn-dd');
+
+    const errorMsg = document.getElementById('errorMsg-dd');
+    const resultBox = document.getElementById('resultBox-dd');
+
+    const unitsOut = document.getElementById('units-dd');
+    const energyChargeOut = document.getElementById('energyCharge-dd');
+    const fixedChargeOut = document.getElementById('fixedChargeOut-dd');
+    const taxOut = document.getElementById('tax-dd');
+    const totalOut = document.getElementById('total-dd');
+
+    // Helper: format INR
+    function formatINR(num){
+      // ensure rounding to 2 decimals
+      const n = Number(num || 0);
+      return '₹' + n.toFixed(2);
+    }
+
+    calcBtn.addEventListener('click', () => {
+      errorMsg.style.display = 'none';
+      resultBox.style.display = 'none';
+
+      const prev = Number(prevInput.value);
+      const curr = Number(currInput.value);
+      const rate = Number(rateInput.value);
+      const fixed = 0;
+
+      // Validate inputs
+      if (isNaN(prev) || isNaN(curr) || isNaN(rate) || isNaN(fixed)) {
+        showError('Please enter valid numbers in all fields.');
+        return;
+      }
+
+      if (prev < 0 || curr < 0 || rate < 0 || fixed < 0) {
+        showError('Values cannot be negative.');
+        return;
+      }
+
+      // Check readings
+      if (curr < prev) {
+        showError('Current reading must be greater than or equal to Previous reading.');
+        return;
+      }
+
+      // Units consumed (integer kWh)
+      const units = curr - prev;
+
+      // Energy charge
+      const energyCharge = units * rate;
+
+      // Tax (GST) — example 5%
+      const taxPercent = 5;
+      const tax = ((energyCharge + fixed) * taxPercent) / 100;
+
+      const total = energyCharge + fixed + tax;
+
+      // Output
+      unitsOut.textContent = units + ' kWh';
+      energyChargeOut.textContent = formatINR(energyCharge);
+      fixedChargeOut.textContent = formatINR(fixed);
+      taxOut.textContent = formatINR(tax);
+      totalOut.textContent = formatINR(total);
+
+      resultBox.style.display = 'block';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      prevInput.value = '';
+      currInput.value = '';
+      rateInput.value = '8.00';
+      fixedInput.value = '0';
+      errorMsg.style.display = 'none';
+      resultBox.style.display = 'none';
+    });
+
+    function showError(msg){
+      errorMsg.textContent = msg;
+      errorMsg.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
